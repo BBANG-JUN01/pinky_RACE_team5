@@ -1,0 +1,139 @@
+# 고속 주행 설정 (nav2_race.yaml 기반, 2026-11-26). 바뀐 값에 주석.
+# S04 공용 (robot_a/robot_b 같은 하드웨어·같은 지도). 각 로봇에서 자기 도메인으로 실행. planner/bt_navigator 없음.
+# 출력: controller_server cmd_vel -> /<robot_id>/gp/cmd_vel/nav (launch remap) -> gp_guard -> /cmd_vel
+# 프레임: map(=track_a_20261125_v1 지도) -> odom(pinky_bringup) -> base_footprint
+# 기준값 (2026-11-25 실측): 통로 폭 ~0.4 m, 경로 최소 여유 0.128 m, 최소 회전반경 0.10 m(직각 코너),
+#   footprint 0.12x0.12 m, /scan 10 Hz RELIABLE, /odom 30 Hz, lidar yaw 180°.
+
+map_server:
+  ros__parameters:
+    yaml_filename: ""            # launch에서 지정
+    topic_name: map
+    frame_id: map
+
+amcl:
+  ros__parameters:
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    global_frame_id: map
+    scan_topic: /scan
+    robot_model_type: nav2_amcl::DifferentialMotionModel
+    laser_model_type: likelihood_field
+    laser_max_range: 3.0
+    laser_min_range: 0.05
+    max_beams: 90
+    min_particles: 300
+    max_particles: 1500
+    alpha1: 0.1                  # 회전→회전 노이즈 (lap2 odom 정확도 양호)
+    alpha2: 0.1
+    alpha3: 0.1
+    alpha4: 0.1
+    z_hit: 0.9
+    z_rand: 0.1
+    sigma_hit: 0.05
+    laser_likelihood_max_dist: 0.3
+    update_min_d: 0.03           # 작은 트랙, 저속
+    update_min_a: 0.08
+    resample_interval: 1
+    pf_err: 0.05
+    pf_z: 0.99
+    recovery_alpha_fast: 0.0
+    recovery_alpha_slow: 0.0
+    transform_tolerance: 0.3
+    tf_broadcast: true
+    set_initial_pose: false      # lap_follower가 /initialpose 발행 (publish_initial_pose)
+    save_pose_rate: 0.5
+
+controller_server:
+  ros__parameters:
+    controller_frequency: 20.0
+    odom_topic: /odom
+    enable_stamped_cmd_vel: false        # pinky_bringup / guard = Twist
+    failure_tolerance: 0.5
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.5
+    min_theta_velocity_threshold: 0.001
+    progress_checker_plugins: ["progress_checker"]
+    goal_checker_plugins: ["general_goal_checker"]
+    controller_plugins: ["FollowPath"]
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      required_movement_radius: 0.05
+      movement_time_allowance: 15.0     # 저속(0.03 m/s 커브) 고려
+    general_goal_checker:
+      plugin: "nav2_controller::SimpleGoalChecker"
+      stateful: true
+      xy_goal_tolerance: 0.10
+      yaw_goal_tolerance: 6.28          # 구간 끝 방향은 따지지 않음
+    FollowPath:
+      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+      desired_linear_vel: 0.15          # 고속 설정 (guard_*_fast: 0.25 m/s, 2.0 rad/s). coordinator가 mode로 변경
+      lookahead_dist: 0.18
+      min_lookahead_dist: 0.12
+      max_lookahead_dist: 0.25
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: false
+      rotate_to_heading_angular_vel: 1.0
+      use_rotate_to_heading: true       # 출발 시 방향 맞춤 (제자리 회전)
+      rotate_to_heading_min_angle: 0.6
+      max_angular_accel: 3.0
+      allow_reversing: false
+      transform_tolerance: 0.3
+      min_approach_linear_velocity: 0.03
+      approach_velocity_scaling_dist: 0.3   # handoff 0.6 m > 0.3 m 라 구간 전환 때는 감속 안 함
+      use_regulated_linear_velocity_scaling: true
+      regulated_linear_scaling_min_radius: 0.25   # 0.35 → 0.25: 완만한 코너 감속 줄임 (급코너는 guard 각속도 상한이 제한)
+      regulated_linear_scaling_min_speed: 0.03
+      use_cost_regulated_linear_velocity_scaling: false   # 좁은 통로 전체가 inflation 안
+      cost_scaling_dist: 0.2
+      cost_scaling_gain: 1.0
+      inflation_cost_scaling_factor: 10.0
+      use_fixed_curvature_lookahead: false
+      curvature_lookahead_dist: 0.25
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 0.5   # 앞차 바짝 추종 (간격은 coordinator 비례 감속이 1차)
+      max_robot_pose_search_dist: 0.6   # S자 인접 구간으로 최근접점이 튀지 않게
+      interpolate_curvature_after_goal: false
+      use_cancel_deceleration: true
+      cancel_deceleration: 1.0
+      stateful: true
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      update_frequency: 10.0
+      publish_frequency: 2.0
+      global_frame: odom
+      robot_base_frame: base_footprint
+      rolling_window: true
+      width: 1
+      height: 1
+      resolution: 0.01                # 0.02 → 0.01: 벽 hug 차선(여유 5 cm)에서 격자 오차로 충돌 오판 방지 (100x100 셀)
+      footprint: "[[0.06, 0.06], [0.06, -0.06], [-0.06, -0.06], [-0.06, 0.06]]"
+      footprint_padding: 0.0
+      transform_tolerance: 0.3
+      plugins: ["obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: "LaserScan"
+          max_obstacle_height: 2.0
+          clearing: true
+          marking: true
+          raytrace_max_range: 1.5
+          obstacle_max_range: 1.2
+          obstacle_min_range: 0.05
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.10
+        cost_scaling_factor: 10.0
+      always_send_full_costmap: false
+
+lifecycle_manager_race:
+  ros__parameters:
+    autostart: true
+    bond_timeout: 4.0
+    node_names: ["map_server", "amcl", "controller_server"]

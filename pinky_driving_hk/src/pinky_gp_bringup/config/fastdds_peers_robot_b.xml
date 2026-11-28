@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PC 전용 (2026-11-25): Wi-Fi가 멀티캐스트를 막아 로봇 A(192.168.204.83, DOMAIN 17)를 unicast로 찾는다.
+     로봇에는 participant가 6개 이상 있어 ROS_STATIC_PEERS 기본 범위로는 일부(/odom 등)를 못 찾음.
+     metatraffic unicast port = 7400 + 250*13 + 10 + 2*pid  (pid 0..19 나열)
+     사용: export ROS_DOMAIN_ID=13 FASTRTPS_DEFAULT_PROFILES_FILE=<이 파일> -->
+<profiles xmlns="http://www.eprosima.com">
+  <participant profile_name="pc_to_robot_b" is_default_profile="true">
+    <rtps>
+      <builtin>
+        <initialPeersList>
+          <locator><udpv4><address>192.168.204.83</address><port>10660</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10662</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10664</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10666</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10668</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10670</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10672</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10674</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10676</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10678</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10680</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10682</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10684</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10686</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10688</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10690</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10692</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10694</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10696</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10698</port></udpv4></locator>
+        </initialPeersList>
+      </builtin>
+    </rtps>
+  </participant>
+</profiles>

@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "dictionary": null,
+  "id": null,
+  "side_length_m": null,
+  "camera_matrix": null,
+  "distortion_coefficients": null,
+  "camera_to_base_transform": null,
+  "note": "설정 예약 파일입니다. 이번 버전은 마커 검출 및 마커 기반 정렬을 실행하지 않습니다. 실제 정보 수신 후 구현/검증해야 합니다."
+}

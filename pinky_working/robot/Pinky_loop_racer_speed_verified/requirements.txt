@@ -1,0 +1,5 @@
+# rclpy and ROS messages must come from ROS2 Jazzy, not pip.
+numpy
+scipy
+Pillow
+# Optional only for direct V4L2 camera capture: opencv-python

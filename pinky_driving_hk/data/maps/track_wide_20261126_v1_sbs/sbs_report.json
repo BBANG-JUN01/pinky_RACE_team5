@@ -1,0 +1,14 @@
+{
+ "region": [
+  46,
+  69
+ ],
+ "wall": 0.05,
+ "robot_gap_core_min": 0.044,
+ "robot_gap_core_min_idx": 63,
+ "atk_wall_min": 0.06,
+ "def_wall_min": 0.057,
+ "atk_kmax": 15.1,
+ "def_kmax": 17.6,
+ "gap_lt_0.02_idx": []
+}
