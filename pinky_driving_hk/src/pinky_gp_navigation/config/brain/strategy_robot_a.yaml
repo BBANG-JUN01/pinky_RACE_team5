@@ -1,0 +1,25 @@
+# 레이스 브레인 전략 파일 (팀원 1명 = 로봇 1대 = 이 파일 1개). 복사해서 값만 바꾸세요.
+#   ros2 run pinky_gp_navigation race_brain_node --ros-args --params-file <이 파일> -p robot_id:=robot_a -p path_file:=<path.json>
+# 공정 규칙 (경주 전 합의): base_speed ≤ 0.20, drs_bonus 0.10 고정 (11-27 합의: 일반 0.15, DRS 0.25), 안전 항목은 수정 금지.
+race_brain:
+  ros__parameters:
+    # ---- 전략 (자유롭게 조정) ----
+    base_speed: 0.15        # 기본 속도 m/s. 빠를수록 랩타임↓, 코너 이탈·재시도 위험↑
+    attack: true            # 나란히 구간에서 공격(왼쪽 벽 차선)할지
+    attack_gap: 0.15        # 앞차와 몸체 간격이 이보다 가까우면 공격 시작 (m). 크게 = 공격적
+    defend: true            # 상대가 옆/뒤로 붙으면 오른쪽 벽 차선으로 자리 내주며 방어할지
+    follow_gap: 0.12        # 앞차 몸체 간격 < 이 값이면 비례 감속 (m). 작게 = 바짝 추종
+    min_gap: 0.04
+    start_lane: atk         # 나란히 그리드: 바깥(왼쪽) 로봇 atk, 안쪽 로봇 def. 한 줄 출발이면 main
+    # ---- 규칙 (합의값, 바꾸지 말 것) ----
+    drs_bonus: 0.10         # DRS 구간 가속 (0.15 + 0.10 = 0.25 m/s, 11-27 합의) (검출선에서 앞차와 ≤ drs_gap 일 때만)
+    drs_gap: 1.0
+    yield_speed: 0.04       # 코너 진입 늦은 쪽 감속 속도
+    tie_eps: 0.03           # 결정 지점 동률 폭: 동률이면 수비 우선
+    stop_gap: 0.05
+    stall_time: 2.5
+    # ---- 안전 (수정 금지) ----
+    brake_far: 0.30         # 몸체 폭 전방 장애물(벽 제외) 이 거리 아래면 감속
+    brake_stop: 0.11        # 이 거리 아래면 정지
+    wall_mask_m: 0.05
+    detect_range: 1.6

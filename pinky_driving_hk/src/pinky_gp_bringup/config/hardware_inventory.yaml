@@ -1,0 +1,103 @@
+# 초안 (2026-11-25) — 실물 로봇에서 아직 확인하지 않음.
+# 출처: ~/pinky_pro/src/pinky_pro 소스 정적 분석 (pinklab-art/pinky_pro @ 014a09f,
+#       Slamtec/sllidar_ros2 @ 3430009). PC: Ubuntu, ROS 2 jazzy.
+# 실측 상태: 이 PC에서 ROS_DOMAIN_ID 0~40을 조회했지만 로봇 토픽이 보이지 않음.
+#   -> 로봇의 DOMAIN_ID/IP를 확인한 다음 아래 'TODO(live)' 값을 실측값으로 바꿀 것.
+# 값 옆 주석: [src]=소스 기본값, [TODO(live)]=로봇에서 확인할 값.
+schema_version: 1
+verified: false
+
+common_from_source:
+  ros_distro: jazzy                          # [src] PC 기준. 로봇 SBC도 같은지 TODO(live)
+  driver_node: pinky_bringup                 # [src] pinky_bringup/bringup.py
+  motor_driver: dynamixel /dev/ttyAMA4 @1Mbps, ids [1(L), 2(R)]   # [src]
+  wheel_radius_m: 0.027                      # [src] pinky_params.yaml
+  wheel_separation_m: 0.0961                 # [src]
+  max_wheel_rpm: 100.0                       # [src] twist_callback에서 비율 유지하며 클램프
+  # !! 안전: bringup의 twist_callback에는 cmd_vel timeout/watchdog이 없다.
+  #    마지막 Twist가 계속 유지됨 -> publisher가 죽으면 로봇이 계속 달린다.
+  #    S01 정지 노드에서 zero-command watchdog을 반드시 구현해야 함.
+  base_cmd_watchdog: none                    # [ssh] robot A bringup.py에서도 없음 확인
+  lidar: RPLIDAR C1, /dev/ttyAMA0, DenseBoost, angle_compensate  # [src] bringup_robot.launch.xml
+  scan_qos: RELIABLE / VOLATILE              # [live A] sllidar_node publisher
+  nav2_cmd_vel_chain:                        # [src] pinky_navigation/launch/navigation_launch.xml
+    - controller_server(FollowPath=RPP) -> cmd_vel_nav
+    - velocity_smoother: cmd_vel_nav -> cmd_vel(smoothed)
+    - pinky_bringup subscribes cmd_vel
+    # collision_monitor 없음. 우리 guard를 넣으려면 smoother 출력을
+    # cmd_vel_guard_in 등으로 remap하고 guard만 cmd_vel에 publish (단일 writer).
+  nav2_frame_mismatch: >-
+    nav2_params.yaml의 bt_navigator robot_base_frame=base_link,
+    controller/costmap/behavior는 base_footprint. S04 전에 통일 권장.
+
+robots:
+  robot_a:
+    # [ssh] = 2026-11-25 SSH(pinky@) 읽기 전용 확인. bringup 미실행 상태라 토픽 값은 아직 [robot-src].
+    hostname: raspi                          # [ssh]
+    ip: 192.168.204.40                       # [ssh]
+    ros_domain_id: 17                        # [ssh] ~/.bashrc (BLE provisioning). PC도 17로 맞춰야 보임
+    rmw_implementation: default              # [ssh] RMW 환경변수 없음 -> rmw_fastrtps_cpp
+    namespace: ""                            # [robot-src] namespace 없음. 2대 동시 운용 시 분리 필요
+    sbc_model: Raspberry Pi 5 Model B Rev 1.1   # [ssh]
+    image_version: Ubuntu 24.04.4 LTS, kernel 6.8.0-1040-raspi, ROS 2 jazzy   # [ssh]
+    vendor_commit: pinky_pro d576618, sllidar_ros2 3430009   # [ssh] PC의 pinky_pro(014a09f)와 다름
+    # 로봇 bringup.py: 토픽/프레임/시리얼은 PC 소스와 동일, cmd_vel watchdog 없음 [ssh]
+    # 실행 중 ROS 프로세스: 없음 (lamp_module_bringup만 실행 중) [ssh]
+    # [live A] 2026-11-25 bringup(~/team5_bringup.log) 후 로봇 내부에서 측정:
+    #   nodes: /pinky_bringup /robot_state_publisher /sllidar_node (+joint_state_publisher, battery_publisher 프로세스)
+    #   /scan 10.0Hz, rplidar_link, 360deg, inc 0.00874rad(~719pts), range 0.05~40m, DenseBoost
+    #   /odom 30.0Hz odom->base_footprint, /tf ~57Hz, battery 8.11V / 100%
+    #   tf_static: base_footprint->base_link->{rplidar_mount->rplidar_link, front_camera_mount->front_camera_link, imu_link, ...}
+    #   PC 통신: Wi-Fi 멀티캐스트 차단. ROS_STATIC_PEERS는 participant 0~3만 찾아 /odom 누락.
+    #     -> PC에서 FASTRTPS_DEFAULT_PROFILES_FILE=config/fastdds_peers_robot_a.xml (포트 명시) 로 전체 토픽·/odom 수신 확인
+    #   시계: 원래 -20.5h(NTP 미동기) -> team5-ntp.conf 추가로 NTP 동기. 남은 robot-PC ≈ +90ms (PC NTP jitter 큼)
+    # 홈에 이전 작업물 있음(~/Abot_ws, robot_up_v3.sh, drive_debug_node_v*.py 등). 건드리지 않음.
+    scan_topic: /scan                        # [src] sensor_msgs/msg/LaserScan
+    odom_topic: /odom                        # [src] nav_msgs/msg/Odometry, ~30Hz
+    imu_topic: null                          # [live A] bringup에 IMU 노드 없음 (imu_link TF만 존재)
+    camera_topic: /camera/image_raw/compressed   # [ssh] ~/pinky_cam_pub.py (별도 실행), sensor_msgs/msg/CompressedImage
+    camera_info_topic: null                  # [ssh] pinky_cam_pub.py는 camera_info 미발행 -> 캘리브레이션 필요
+    battery_topic: /battery/voltage          # [src] std_msgs/msg/Float32, 저전압 6.8V
+    motor_topic: /cmd_vel                    # [robot-src] 최종 모터 입력
+    motor_message_type: geometry_msgs/msg/Twist   # [robot-src]
+    motor_publishers_now: []                 # [live A] publisher 0, subscriber pinky_bringup(RELIABLE)
+    base_frame: base_footprint               # [robot-src] odom child_frame_id
+    odom_frame: odom                         # [robot-src]
+    lidar_frame: rplidar_link                # [robot-src] /dev/ttyAMA0 존재 확인 [ssh]
+    camera_frame: front_camera_link          # [ssh] pinky_cam_pub.py 기본값
+    motor_serial: /dev/ttyAMA4               # [ssh] 장치 존재 확인
+  robot_b:
+    # [ssh B] = 2026-11-25 21:1x SSH(pinky@) 읽기 전용 확인. bringup 미실행 -> 토픽 값은 A와 같은 소스 기준 [src=A]
+    hostname: raspi                          # [ssh B] A와 hostname 같음 -> IP로 구분
+    ip: 192.168.204.83                       # [ssh B] (처음 받은 .77은 틀림). 자체 핫스팟 pinky_d39c(192.168.4.1)도 켜져 있음
+    wlan_mac: 88:a2:9e:48:d3:9d              # [ssh B] (A: 88:a2:9e:48:d1:38)
+    ros_domain_id: 13                        # [ssh B] ~/.bashrc. A(17)와 다름 -> 도메인 분리 그대로 사용
+    rmw_implementation: default              # [ssh B] RMW 환경변수 없음
+    namespace: ""
+    sbc_model: Raspberry Pi 5 Model B Rev 1.1   # [ssh B]
+    image_version: Ubuntu 24.04.4 LTS, ROS 2 jazzy   # [ssh B]
+    vendor_commit: sllidar_ros2 3430009; ~/pinky_pro/src 설정 14개(urdf/xacro/yaml/launch) md5가 A와 동일   # [ssh B]
+    # 실행 중 ROS 프로세스: 없음 (lamp_module_bringup, ble_server, jupyter, battery_buzzer만) [ssh B]
+    # 시계: timesyncd -> ntp.ubuntu.com 동기, robot-PC ≈ -6 ms (A는 -3 ms). team5-ntp.conf 미적용(현재 오차 작음)
+    # [live B] 2026-11-25 21:2x bringup(~/team5_bringup.log, pid ~/team5_bringup.pid) 후 로봇 내부 측정:
+    #   nodes = A와 동일 (/pinky_bringup /robot_state_publisher /sllidar_node /joint_state_publisher /battery_publihser)
+    #   /scan 10.05Hz rplidar_link, /odom 30.0Hz, battery 7.60V
+    #   TF base_footprint->rplidar_link = (-0.017, 0, 0.125), yaw 180° (A와 동일)
+    #   /cmd_vel publisher 0, subscriber 1 (pinky_bringup)
+    # 디스크 / 8.9G 여유, RAM 1.9G. 홈에 다른 팀원 작업물 다수(Pinky_loop_racer*, Pinky_SLAM*, pinky_race_v0_*). 건드리지 않음.
+    scan_topic: /scan
+    odom_topic: /odom
+    imu_topic: null                          # [src=A] bringup에 IMU 노드 없음
+    camera_topic: null
+    camera_info_topic: null
+    battery_topic: /battery/voltage
+    motor_topic: /cmd_vel
+    motor_message_type: geometry_msgs/msg/Twist
+    motor_publishers_now: []                 # [live B]
+    base_frame: base_footprint
+    odom_frame: odom
+    lidar_frame: rplidar_link
+    camera_frame: front_camera_link
+    motor_serial: /dev/ttyAMA4               # [ssh B] 장치 존재 (lidar /dev/ttyAMA0, camera /dev/video0 존재)
+    # !! robot_a와 같은 기본 토픽/프레임: 같은 DOMAIN_ID면 /cmd_vel이 섞인다.
+    #    서로 다른 DOMAIN_ID를 쓰거나 namespace + frame prefix로 분리할 것.

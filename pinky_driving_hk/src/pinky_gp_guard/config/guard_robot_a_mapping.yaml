@@ -1,0 +1,17 @@
+# robot_a 매핑(teleop) 세션용 guard. 사람이 상주하며 저속 조종.
+# teleop_twist_keyboard 키 반복 지연(~0.5 s) 때문에 명령 timeout을 0.6 s로 늘림.
+# Wi-Fi heartbeat 최대 간격 0.448 s 실측 -> 1.0 s. 19:2x lap2 중 >1 s 끊김 2회로 정지 -> 2.0 s (매핑 중 PC는 제어 안 함)
+gp_guard:
+  ros__parameters:
+    robot_id: robot_a
+    output_topic: /cmd_vel
+    rate_hz: 30.0
+    phase: RECON                    # recon 출처(/robot_a/gp/cmd_vel/recon)만 통과
+    max_linear: 0.10
+    max_angular: 0.8
+    command_timeout: 0.6
+    scan_timeout: 0.5
+    odom_timeout: 0.3
+    heartbeat_timeout: 2.0
+    scan_topic: /scan
+    odom_topic: /odom

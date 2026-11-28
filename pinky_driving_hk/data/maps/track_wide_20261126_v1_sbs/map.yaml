@@ -1,0 +1,10 @@
+free_thresh: 0.196
+image: map.pgm
+mode: trinary
+negate: 0
+occupied_thresh: 0.65
+origin:
+- -0.7185543528347513
+- -1.9557085170463493
+- 0.0
+resolution: 0.02

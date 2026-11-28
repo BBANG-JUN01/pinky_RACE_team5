@@ -1,0 +1,16 @@
+# robot_a DRS 시험용 guard (guard_robot_a.yaml + max_linear 0.20). S01-04 정지거리 0.18 m/s 2.8 cm 확인 후 (2026-11-26).
+# /scan 10 Hz, /odom 30 Hz (2026-11-25 로봇 내부 측정)
+gp_guard:
+  ros__parameters:
+    robot_id: robot_a
+    output_topic: /cmd_vel          # pinky_bringup 구독 토픽 (Twist). 이 노드만 publish
+    rate_hz: 30.0
+    phase: RACING                   # race_manager 연결 전 고정. RACING -> nav 후보만 통과
+    max_linear: 0.20                # DRS 0.18 m/s 허용 (S01-04 정지거리 확인)
+    max_angular: 0.8                # rad/s
+    command_timeout: 0.25           # s, 후보 명령 신선도
+    scan_timeout: 0.5               # s (5 주기)
+    odom_timeout: 0.3               # s (9 주기)
+    heartbeat_timeout: 2.0          # s, PC -> heartbeat. 제어는 로봇 내부라 PC는 감독만. 2026-11-25 S04 1차: PC쪽 Wi-Fi 순간 정지(두 로봇 동시 >1 s)로 1.0 -> 2.0
+    scan_topic: /scan
+    odom_topic: /odom

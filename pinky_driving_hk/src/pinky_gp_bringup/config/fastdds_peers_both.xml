@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PC에서 robot_a(17)+robot_b(13)를 한 프로세스로 볼 때 (scripts/pair_start.py).
+ PC 전용 (2026-11-25): Wi-Fi가 멀티캐스트를 막아 로봇 A(192.168.204.40, DOMAIN 17)를 unicast로 찾는다.
+     로봇에는 participant가 6개 이상 있어 ROS_STATIC_PEERS 기본 범위로는 일부(/odom 등)를 못 찾음.
+     metatraffic unicast port = 7400 + 250*17 + 10 + 2*pid  (pid 0..19 나열)
+     사용: export ROS_DOMAIN_ID=(프로세스가 직접 지정, 17/13) FASTRTPS_DEFAULT_PROFILES_FILE=<이 파일> -->
+<profiles xmlns="http://www.eprosima.com">
+  <participant profile_name="pc_to_robot_a" is_default_profile="true">
+    <rtps>
+      <builtin>
+        <initialPeersList>
+          <locator><udpv4><address>192.168.204.40</address><port>11660</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11662</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11664</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11666</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11668</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11670</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11672</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11674</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11676</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11678</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11680</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11682</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11684</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11686</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11688</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11690</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11692</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11694</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11696</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.40</address><port>11698</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10660</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10662</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10664</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10666</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10668</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10670</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10672</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10674</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10676</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10678</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10680</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10682</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10684</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10686</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10688</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10690</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10692</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10694</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10696</port></udpv4></locator>
+          <locator><udpv4><address>192.168.204.83</address><port>10698</port></udpv4></locator>
+        </initialPeersList>
+      </builtin>
+    </rtps>
+  </participant>
+</profiles>

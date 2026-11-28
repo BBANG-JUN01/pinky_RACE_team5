@@ -1,0 +1,13 @@
+{
+  "baseline": "Pinky_loop_racer(1).zip",
+  "unchanged_sha256": {
+    "pinky_loop_racer/planning.py": "641127b2010234e9fcb5be2e9ec8e42bae052070e0e948ff218701a2db26ccc9",
+    "pinky_loop_racer/guard.py": "03eaf3f902b47d9e91bdfc02cf78c120ea582c5f62a49fd5d13c464f62ac4065",
+    "pinky_loop_racer/sensing.py": "1ca3b1cd3f6385b250e1dcc32bddabc5546609784f45fa44ccf5ed2950109c52",
+    "pinky_loop_racer/config.py": "93da5ef2dffb01b124a7d898e641738979607886461f12237b4184ba94fde82c",
+    "pinky_loop_racer/odometry.py": "47557fe6b4d263b7ae73be3e50e0d488f39dd59a9fbe8dbb36c4c068eb5c2baf",
+    "pinky_loop_racer/geometry.py": "30497f627211d09a406f6f87476a24934fd2a1ccef7dd9d129cf08d4aeeaf324",
+    "pinky_loop_racer/camera_node.py": "69a49c00e852d210c3241c20a87019cb1c219ad0985de78f7386998a568ac5f9",
+    "pinky_loop_racer/ros_support.py": "a73c699f31881ecd0f4b1322b29a1bf5b29242943b323ba4914442ca1ade08a1"
+  }
+}
